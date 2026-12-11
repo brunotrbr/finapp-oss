@@ -1,4 +1,6 @@
 using Finapp.Api.Authorization;
+using Finapp.Api.Data;
+using Finapp.Api.Domain;
 using Finapp.Api.Entities;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -80,26 +82,44 @@ public sealed class OwnershipIsolationTests
 
     private static FinancialTransaction Transaction(string ownerUserId, Guid accountId) => new()
     {
-        Id = Guid.NewGuid(), OwnerUserId = ownerUserId, AccountId = accountId,
-        Description = "Lançamento", AmountCents = 100, Date = new DateOnly(2026, 10, 1), Category = "Outros"
+        Id = Guid.NewGuid(),
+        OwnerUserId = ownerUserId,
+        AccountId = accountId,
+        Description = "Lançamento",
+        AmountCents = 100,
+        Date = new DateOnly(2026, 10, 1),
+        Category = "Outros"
     };
 
     private static Bill Bill(string ownerUserId, Guid accountId) => new()
     {
-        Id = Guid.NewGuid(), OwnerUserId = ownerUserId, AccountId = accountId,
-        Description = "Pendência", AmountCents = 100, DueDate = new DateOnly(2026, 10, 1)
+        Id = Guid.NewGuid(),
+        OwnerUserId = ownerUserId,
+        AccountId = accountId,
+        Description = "Pendência",
+        AmountCents = 100,
+        DueDate = new DateOnly(2026, 10, 1)
     };
 
     private static CreditCard Card(string ownerUserId, string name) => new()
     {
-        Id = Guid.NewGuid(), OwnerUserId = ownerUserId, Name = name,
-        LimitCents = 10000, ClosingDay = 10, DueDay = 20
+        Id = Guid.NewGuid(),
+        OwnerUserId = ownerUserId,
+        Name = name,
+        LimitCents = 10000,
+        ClosingDay = 10,
+        DueDay = 20
     };
 
     private static CardPurchase Purchase(string ownerUserId, Guid cardId) => new()
     {
-        Id = Guid.NewGuid(), OwnerUserId = ownerUserId, CardId = cardId,
-        Description = "Compra", AmountCents = 100, Date = new DateOnly(2026, 10, 1), Installments = 1
+        Id = Guid.NewGuid(),
+        OwnerUserId = ownerUserId,
+        CardId = cardId,
+        Description = "Compra",
+        AmountCents = 100,
+        Date = new DateOnly(2026, 10, 1),
+        Installments = 1
     };
 
     private sealed record TestAccessScope(string UserId) : IAccessScope;
