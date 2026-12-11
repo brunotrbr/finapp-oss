@@ -5,13 +5,13 @@ import { FIXED_CATEGORIES } from "@/domain/finance/categories";
 import { financeReducer, type FinanceAction } from "@/domain/finance/finance-reducer";
 import type { Account, Bill, CreditCard, FinanceState, Transaction } from "@/domain/finance/types";
 import { useAuth } from "@/features/auth/auth-context";
-import {
-  createRemoteAccount, createRemoteBill, createRemoteCard, createRemoteTransaction,
-  deleteRemoteAccount, deleteRemoteBill, deleteRemoteTransaction, loadFinanceState,
-  payRemoteBill, updateRemoteAccount, updateRemoteBill, updateRemoteTransaction,
-} from "@/infrastructure/api/finance-api";
+import { createRemoteAccount, deleteRemoteAccount, updateRemoteAccount } from "@/features/finance/accounts/accounts-api";
+import { createRemoteBill, deleteRemoteBill, payRemoteBill, updateRemoteBill } from "@/features/finance/bills/bills-api";
+import { createRemoteCard } from "@/features/finance/cards/cards-api";
+import { createRemoteTransaction, deleteRemoteTransaction, updateRemoteTransaction } from "@/features/finance/transactions/transactions-api";
 import { getFinanceDataSource } from "@/infrastructure/api/config";
 import { FinanceApiError } from "@/infrastructure/api/http-client";
+import { loadFinanceState } from "./finance-api";
 import { initialFinanceState } from "./demo-state";
 
 type FinanceStatus = "idle" | "loading" | "ready" | "empty" | "error";

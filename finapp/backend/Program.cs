@@ -4,6 +4,8 @@ using Finapp.Api.Endpoints;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Finapp.Api.Data;
+using Finapp.Api.Features.Accounts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +24,10 @@ builder.Services.AddCors(options =>
 
 var connectionString = builder.Configuration.GetConnectionString("PostgreSQL");
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options
+    .UseNpgsql(connectionString)
+    .UseSnakeCaseNamingConvention()
+    );
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IAccessScope, ClaimsAccessScope>();
 
@@ -67,8 +72,7 @@ app.MapGet("/hello", (System.Security.Claims.ClaimsPrincipal user) =>
 // Quick unauthenticated endpoint for health check
 app.MapGet("/health", () => new { Status = "OK" });
 
-app.MapFinanceEndpoints();
+app.MapAccountsEndpoints();
+// app.MapFinanceEndpoints();
 
 app.Run();
-
-public partial class Program;

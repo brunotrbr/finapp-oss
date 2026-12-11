@@ -88,9 +88,9 @@ export function LoginForm({ showHeading = true }: { showHeading?: boolean }) {
       {showHeading && <><h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
         {mode === "login" ? "Bem-vindo de volta" : "Criar conta"}
       </h1>
-      <p className="mt-2 text-sm text-muted">
-        {mode === "login" ? "Acesse sua gestão financeira pessoal." : "Comece com seus dados essenciais."}
-      </p></>}
+        <p className="mt-2 text-sm text-muted">
+          {mode === "login" ? "Acesse sua gestão financeira pessoal." : "Comece com seus dados essenciais."}
+        </p></>}
 
       <form onSubmit={handleSubmit} className={`${showHeading ? "mt-6" : ""} flex flex-col gap-4`}>
         <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
@@ -141,14 +141,14 @@ export function LoginForm({ showHeading = true }: { showHeading?: boolean }) {
         <span className="h-px flex-1 bg-border-subtle" />
       </div>
 
-      <button
-        type="button"
-        onClick={handleGoogle}
-        disabled={pending}
-        className={`${secondaryButtonClass} w-full text-base`}
-      >
-        Continuar com Google
-      </button>
+        <button
+          type="button"
+          onClick={handleGoogle}
+          disabled={pending}
+          className={`${secondaryButtonClass} w-full text-base`}
+        >
+          Continuar com Google
+        </button>
       </>
 
       <button

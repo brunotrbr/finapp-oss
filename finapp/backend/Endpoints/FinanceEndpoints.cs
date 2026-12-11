@@ -3,6 +3,10 @@ using Finapp.Api.Contracts;
 using Finapp.Api.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Finapp.Api.Data;
+using Finapp.Api.Shared.DTOs;
+using Finapp.Api.Domain;
+using Finapp.Api.Domain.Common;
 
 namespace Finapp.Api.Endpoints;
 
@@ -17,9 +21,6 @@ public static class FinanceEndpoints
         group.MapGet("/dashboard", GetDashboard);
         group.MapGet("/accounts", GetAccounts);
         group.MapPost("/accounts", CreateAccount);
-        group.MapGet("/accounts/{accountId:guid}", GetAccount);
-        group.MapGet("/accounts/{accountId:guid}/transactions", GetAccountTransactions);
-        group.MapGet("/accounts/{accountId:guid}/bills", GetAccountBills);
         group.MapGet("/cards", GetCards);
         group.MapPost("/cards", CreateCard);
         group.MapGet("/cards/{cardId:guid}", GetCard);
@@ -70,16 +71,6 @@ public static class FinanceEndpoints
         return Results.Ok(new ListResponse<AccountResponse>(accounts.Select(account => ToResponse(account, balances.GetValueOrDefault(account.Id))).ToArray()));
     }
 
-    private static async Task<IResult> GetAccount(Guid accountId, AppDbContext db, CancellationToken cancellationToken)
-    {
-        var account = await db.FinancialAccounts.AsNoTracking().SingleOrDefaultAsync(item => item.Id == accountId, cancellationToken);
-        if (account is null) return Results.NotFound();
-        var transactionTotal = await db.FinancialTransactions.AsNoTracking()
-            .Where(transaction => transaction.AccountId == accountId)
-            .SumAsync(transaction => (long?)transaction.AmountCents, cancellationToken) ?? 0;
-        return Results.Ok(ToResponse(account, transactionTotal));
-    }
-
     private static async Task<IResult> CreateAccount(
         CreateAccountRequest request,
         HttpRequest httpRequest,
@@ -122,29 +113,6 @@ public static class FinanceEndpoints
         return Results.Created($"/api/v1/accounts/{account.Id}", ToResponse(account, 0));
     }
 
-    private static async Task<IResult> GetAccountTransactions(Guid accountId, AppDbContext db, CancellationToken cancellationToken)
-    {
-        if (!await db.FinancialAccounts.AsNoTracking().AnyAsync(account => account.Id == accountId, cancellationToken)) return Results.NotFound();
-        var items = await db.FinancialTransactions.AsNoTracking()
-            .Where(transaction => transaction.AccountId == accountId)
-            .OrderByDescending(transaction => transaction.Date)
-            .ThenByDescending(transaction => transaction.CreatedAt)
-            .Select(transaction => ToResponse(transaction))
-            .ToListAsync(cancellationToken);
-        return Results.Ok(new ListResponse<TransactionResponse>(items));
-    }
-
-    private static async Task<IResult> GetAccountBills(Guid accountId, AppDbContext db, CancellationToken cancellationToken)
-    {
-        if (!await db.FinancialAccounts.AsNoTracking().AnyAsync(account => account.Id == accountId, cancellationToken)) return Results.NotFound();
-        var items = await db.Bills.AsNoTracking()
-            .Where(bill => bill.AccountId == accountId)
-            .OrderBy(bill => bill.DueDate)
-            .Select(bill => ToResponse(bill))
-            .ToListAsync(cancellationToken);
-        return Results.Ok(new ListResponse<BillResponse>(items));
-    }
-
     private static async Task<IResult> GetCards(AppDbContext db, CancellationToken cancellationToken)
     {
         var items = await db.CreditCards.AsNoTracking().OrderBy(card => card.Name).Select(card => ToResponse(card)).ToListAsync(cancellationToken);
@@ -177,8 +145,12 @@ public static class FinanceEndpoints
 
         var card = new CreditCard
         {
-            Id = Guid.NewGuid(), OwnerUserId = accessScope.UserId, Name = request.Name.Trim(),
-            LimitCents = request.LimitCents, ClosingDay = request.ClosingDay, DueDay = request.DueDay
+            Id = Guid.NewGuid(),
+            OwnerUserId = accessScope.UserId,
+            Name = request.Name.Trim(),
+            LimitCents = request.LimitCents,
+            ClosingDay = request.ClosingDay,
+            DueDay = request.DueDay
         };
         db.Add(card);
         db.Add(Idempotency(accessScope.UserId, "cards.create", key, card.Id));

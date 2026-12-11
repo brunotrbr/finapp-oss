@@ -1,7 +1,5 @@
 namespace Finapp.Api.Contracts;
 
-public sealed record ListResponse<T>(IReadOnlyList<T> Items, string? NextCursor = null);
-
 public sealed record AccountResponse(
     string Id,
     string Name,
