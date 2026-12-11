@@ -13,7 +13,7 @@ defaults:
         working-directory: finapp/frontend
 jobs:
     check-and-test:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-24.04
         steps:
             - uses: actions/checkout@v4
             
