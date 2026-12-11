@@ -1,0 +1,41 @@
+@docs_HostAddress = http://localhost:5266
+
+### Listar todos os exemplos
+GET {{docs_HostAddress}}/exemplos
+Accept: application/json
+
+### Buscar exemplo por ID
+GET {{docs_HostAddress}}/exemplos/1
+Accept: application/json
+
+### Criar exemplo
+POST {{docs_HostAddress}}/exemplos/
+Accept: application/json
+Content-Type: application/json
+
+{
+    "descricao": "Exemplo 1"
+}
+
+### Substituir exemplo
+PUT {{docs_HostAddress}}/exemplos/1
+Accept: application/json
+Content-Type: application/json
+
+{
+    "descricao": "Exemplo novo 1"
+}
+
+### Atualizar parte do exemplo
+PATCH {{docs_HostAddress}}/exemplos/1
+Accept: application/json
+Content-Type: application/json
+
+{
+    "descricao": "Exemplo PDF"
+}
+
+### Remover exemplo
+DELETE {{docs_HostAddress}}/exemplos/1
+Accept: application/json
+Content-Type: application/json
